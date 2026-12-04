@@ -46,6 +46,17 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 
+[project.optional-dependencies]
+# PMML export: pip install "model_tuner[pmml]"
+# jdk4py bundles a Java runtime, so no separate Java install is needed.
+# A system Java 11+ (or JAVA_HOME) is used instead if one is present.
+pmml = [
+    "sklearn2pmml>=0.134.0; python_version >= '3.10'",
+    "jpmml_evaluator>=0.17.0; python_version >= '3.10'",
+    "JPype1>=1.8.1; python_version >= '3.10'",
+    "jdk4py>=25.0.5.1; python_version >= '3.10'",
+]
+
 [project.urls]
 "Author Website" = "https://www.mii.ucla.edu/"
 "Documentation" = "https://uclamii.github.io/model_tuner"
@@ -54,3 +65,7 @@ classifiers = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# JPype (PMML tests) prints a warning at JVM shutdown when faulthandler is on
+addopts = "-p no:faulthandler"
