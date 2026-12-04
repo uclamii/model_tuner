@@ -8,6 +8,8 @@ __pycache__/
 _build/
 # CSV files (because most (if not all) contain identifying patient information
 *.csv
+# PMML files
+*.pmml
 .DS_Store
 catboost_info/
 # Distribution / packaging
