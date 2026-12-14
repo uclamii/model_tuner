@@ -30,7 +30,9 @@ if __name__ == "__main__":
     from model_tuner import Model
     from model_tuner.pmml_export import _resolve_java_home, export_model_to_pmml
 
-    PMML_PATH = "../pmml_test_lr.pmml"
+    # Always write to the repo root, regardless of where the script is run from
+    SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+    PMML_PATH = os.path.join(SCRIPT_DIR, "..", "pmml_test_lr.pmml")
 
     ############################################################################
     ## Step 1: Check the environment

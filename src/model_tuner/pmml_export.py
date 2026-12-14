@@ -486,3 +486,186 @@ def export_model_to_pmml(
     return export_estimator_to_pmml(
         model.estimator, path, X_sample, threshold=threshold, **kwargs
     )
+
+
+################################################################################
+## Notebook-style export: base model in PMML, calibration applied in Python
+################################################################################
+#
+#   * sigmoid : the Platt layer is embedded in the PMML via a StackingClassifier
+#               whose meta LogisticRegression carries the fitted (A, B).
+#   * isotonic: only the base pipeline goes into the PMML; the isotonic
+#               thresholds are applied with np.interp at scoring time, exactly
+#               as sklearn's IsotonicRegression.predict does. The thresholds
+#               must be shipped with the PMML (see save_pmml_capsule).
+#
+# Supported: calibrated models whose final estimator has no decision_function
+# (XGBoost, RandomForest, ...). For those, sklearn calibrates predict_proba,
+# which is what the PMML outputs, so the Python-side calibration is exact.
+
+
+def _check_notebook_supported(model):
+    """Refuse the cases where the notebook method is wrong or cannot run."""
+    estimator = model.estimator
+    if not isinstance(estimator, CalibratedClassifierCV):
+        raise TypeError(
+            "export_calibrated_to_pmml expects a calibrated model "
+            "(calibrate=True). Use export_model_to_pmml for uncalibrated models."
+        )
+    if len(estimator.calibrated_classifiers_) > 1:
+        raise NotImplementedError(
+            "k-fold calibration is not supported. Calibrate with kfold=False."
+        )
+    base = _unwrap_frozen(estimator.calibrated_classifiers_[0].estimator)
+    if hasattr(base, "decision_function"):
+        final_step = base[-1] if hasattr(base, "steps") else base
+        raise NotImplementedError(
+            f"{type(final_step).__name__} has a decision_function, so sklearn "
+            "calibrates its decision score, while this method calibrates the "
+            "PMML's probability; results would be wrong. Use "
+            "export_model_to_pmml for this model."
+        )
+
+
+def export_calibrated_to_pmml(model_xgb, X_ref, y_ref, path="adult_income_xgb.pmml"):
+    """
+    Export model_xgb (a model_tuner Model wrapping CalibratedClassifierCV) to PMML.
+
+    Returns a dict with:
+      - 'method'      : 'sigmoid' or 'isotonic'
+      - 'pmml_path'   : the written .pmml file
+      - 'score'       : callable(X_df) -> calibrated P(class=1), matching
+                        model_xgb.predict_proba(X)[:, 1]. For sigmoid the PMML
+                        is self-contained; for isotonic it also applies the
+                        stored thresholds.
+      - 'calibration' : for isotonic, the (X_thresholds_, y_thresholds_) arrays
+                        you must ship alongside the PMML.
+    """
+    from sklearn.calibration import _SigmoidCalibration
+    from sklearn.ensemble import StackingClassifier
+    from sklearn.isotonic import IsotonicRegression
+    from sklearn.linear_model import LogisticRegression
+    from sklearn2pmml import sklearn2pmml
+    from sklearn2pmml.pipeline import PMMLPipeline
+
+    _check_notebook_supported(model_xgb)
+    java_home = _resolve_java_home()
+
+    cc = model_xgb.estimator.calibrated_classifiers_[0]
+    base_pipeline = _unwrap_frozen(cc.estimator)
+    calibrator = cc.calibrators[0]
+    cols = np.array(list(X_ref.columns))
+
+    # ---------------------------------------------------------------- SIGMOID
+    if isinstance(calibrator, _SigmoidCalibration):
+        A, B = calibrator.a_, calibrator.b_
+        stack = StackingClassifier(
+            estimators=[("base", base_pipeline)],
+            final_estimator=LogisticRegression(),
+            stack_method="predict_proba",
+            cv="prefit",
+            passthrough=False,
+        )
+        # only fits the meta-LR; overwritten with exact Platt params below
+        stack.fit(X_ref.iloc[:200], y_ref.iloc[:200])
+        stack.final_estimator_.coef_ = np.array([[-A]])
+        stack.final_estimator_.intercept_ = np.array([-B])
+
+        pp = PMMLPipeline([("classifier", stack)])
+        pp.active_fields = cols
+        sklearn2pmml(pp, path, with_repr=True, java_home=java_home)
+
+        return {
+            "method": "sigmoid",
+            "pmml_path": path,
+            "score": _make_scorer(path, None),
+            "calibration": None,
+        }
+
+    # --------------------------------------------------------------- ISOTONIC
+    elif isinstance(calibrator, IsotonicRegression):
+        # Export ONLY the base pipeline; isotonic is applied at scoring time
+        pp = PMMLPipeline([("classifier", base_pipeline)])
+        pp.active_fields = cols
+        sklearn2pmml(pp, path, with_repr=True, java_home=java_home)
+
+        thresholds = (calibrator.X_thresholds_, calibrator.y_thresholds_)
+        return {
+            "method": "isotonic",
+            "pmml_path": path,
+            "score": _make_scorer(path, thresholds),
+            "calibration": thresholds,
+        }
+
+    else:
+        raise TypeError(
+            f"Unsupported calibrator type: {type(calibrator).__name__}. "
+            "Expected _SigmoidCalibration or IsotonicRegression."
+        )
+
+
+def _make_scorer(pmml_path, thresholds):
+    """Build score(X) -> calibrated P(class=1) from a PMML file (+ thresholds)."""
+    from jpmml_evaluator import make_evaluator
+
+    _resolve_java_home()
+    evaluator = make_evaluator(pmml_path, backend="jpype")
+
+    if thresholds is None:
+
+        def score(X):
+            return evaluator.evaluateAll(X)["probability(1)"].values
+
+    else:
+        xt, yt = thresholds
+
+        def score(X):
+            raw = evaluator.evaluateAll(X)["probability(1)"].values
+            return np.interp(raw, xt, yt)  # == IsotonicRegression.predict
+
+    return score
+
+
+def verify(model_xgb, result, X_sample):
+    """Round-trip check: PMML-based score vs the real calibrated model."""
+    pmml_p = result["score"](X_sample)
+    real_p = model_xgb.predict_proba(X_sample)[:, 1]
+    max_diff = float(np.max(np.abs(pmml_p - real_p)))
+    match = np.all((pmml_p >= 0.5).astype(int) == (real_p >= 0.5).astype(int))
+    print(f"Calibration method : {result['method']}")
+    print(f"PMML file          : {result['pmml_path']}")
+    print(f"Label match        : {match}")
+    print(f"Max |proba diff|   : {max_diff:.3e}")
+    print(real_p)
+    print(pmml_p)
+    return match, max_diff
+
+
+def save_pmml_capsule(result, npz_path=None):
+    """
+    Save what a consumer needs besides the .pmml file.
+
+    For isotonic, writes the thresholds to ``npz_path`` (default: the PMML
+    path with .npz). For sigmoid the PMML is self-contained and nothing is
+    written. Returns the .npz path, or None.
+    """
+    if result["method"] != "isotonic":
+        return None
+    npz_path = npz_path or os.path.splitext(result["pmml_path"])[0] + ".npz"
+    x_thr, y_thr = result["calibration"]
+    np.savez(npz_path, x=x_thr, y=y_thr)
+    return npz_path
+
+
+def load_pmml_capsule(pmml_path, npz_path=None):
+    """
+    Rebuild the score(X) function from saved files, without model_tuner objects.
+
+    Pass ``npz_path`` for an isotonic export (thresholds applied after the
+    PMML); omit it for a sigmoid export.
+    """
+    thresholds = None
+    if npz_path is not None:
+        saved = np.load(npz_path)
+        thresholds = (saved["x"], saved["y"])
+    return _make_scorer(pmml_path, thresholds)

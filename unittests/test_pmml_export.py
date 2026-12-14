@@ -389,3 +389,63 @@ def test_no_java_anywhere_gives_install_hint(monkeypatch):
 
     with pytest.raises(RuntimeError, match=r"model_tuner\[pmml\]"):
         pmml_export._resolve_java_home()
+
+
+################################################################################
+## Notebook-style export (export_calibrated_to_pmml)
+################################################################################
+
+
+def _calibrated_model(data, name, method):
+    """A model-like object holding a prefit CalibratedClassifierCV."""
+    from types import SimpleNamespace
+
+    X, y = data
+    calibrated = calibrate_prefit(fit_pipeline(X, y, name), X, y, method)
+    return SimpleNamespace(estimator=calibrated, predict_proba=calibrated.predict_proba)
+
+
+@pytest.fixture
+def numpy_file_header(monkeypatch):
+    """
+    Restore NumPy's .npy/.npz file header for this test.
+
+    model_tuner.pickleObjects sets np.lib.format.MAGIC_PREFIX to a tuple, and
+    that change persists for the whole pytest session, so np.savez/np.load
+    fail in any test that runs after test_pickleObjects.py.
+    """
+    monkeypatch.setattr(np.lib.format, "MAGIC_PREFIX", b"\x93NUMPY")
+
+
+@pytest.mark.parametrize("method", ["sigmoid", "isotonic"])
+def test_notebook_export_matches_and_reloads(data, tmp_path, method, numpy_file_header):
+    from model_tuner.pmml_export import (
+        export_calibrated_to_pmml,
+        load_pmml_capsule,
+        save_pmml_capsule,
+        verify,
+    )
+
+    X, y = data
+    model = _calibrated_model(data, "xgb", method)
+    result = export_calibrated_to_pmml(model, X, y, str(tmp_path / f"{method}.pmml"))
+    assert result["method"] == method
+
+    match, max_diff = verify(model, result, X)
+    assert match
+    assert max_diff <= 1e-6  # XGBoost float32 math
+
+    # Saved files rebuild the same scorer
+    npz_path = save_pmml_capsule(result)
+    assert (npz_path is None) == (method == "sigmoid")
+    reloaded = load_pmml_capsule(result["pmml_path"], npz_path)
+    np.testing.assert_array_equal(reloaded(X), result["score"](X))
+
+
+def test_notebook_export_refuses_decision_function_models(data, tmp_path):
+    from model_tuner.pmml_export import export_calibrated_to_pmml
+
+    X, y = data
+    model = _calibrated_model(data, "lr", "isotonic")
+    with pytest.raises(NotImplementedError, match="decision_function"):
+        export_calibrated_to_pmml(model, X, y, str(tmp_path / "lr.pmml"))
