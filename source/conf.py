@@ -11,7 +11,7 @@ import os
 
 project = "Model Tuner"
 copyright = (
-    "2024, UCLA CTSI ML Team: Leonid Shpaner, Arthur Funnell, Panayiotis Petousis"
+    "2024-2026, UCLA CTSI ML Team: Leonid Shpaner, Arthur Funnell, Panayiotis Petousis"
 )
 author = "UCLA CTSI ML Team: Leonid Shpaner, Arthur Funnell, Panayiotis Petousis"
 release = "0.0.34b10"
