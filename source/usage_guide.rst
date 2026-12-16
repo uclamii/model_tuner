@@ -87,7 +87,7 @@ Input Parameters
 =====================
 
 
-.. class:: Model(name, estimator_name, estimator, model_type, calibrate=False, kfold=False, imbalance_sampler=None, train_size=0.6, validation_size=0.2, test_size=0.2, stratify_y=False, stratify_cols=None, grid=None, scoring=["roc_auc"], n_splits=10, random_state=3, n_jobs=1, display=True, randomized_grid=False, n_iter=100, pipeline_steps=[], boost_early=False, feature_selection=False, class_labels=None, multi_label=False, calibration_method="sigmoid", custom_scorer=[], bayesian=False)
+.. class:: Model(name, estimator_name, estimator, model_type, calibrate=False, kfold=False, imbalance_sampler=None, train_size=0.6, validation_size=0.2, test_size=0.2, stratify_y=False, stratify_cols=None, grid=None, scoring=["roc_auc"], n_splits=10, random_state=3, n_jobs=1, display=True, randomized_grid=False, n_iter=100, pipeline_steps=[], boost_early=False, feature_selection=False, class_labels=None, multi_label=False, calibration_method="sigmoid", custom_scorer=[], bayesian=False, sort_preprocess=True, kfold_group=None, groups=None)
 
    A class for building, tuning, and evaluating machine learning models, supporting both classification and regression tasks, as well as multi-label classification.
 
@@ -149,6 +149,12 @@ Input Parameters
    :type custom_scorer: dict, optional
    :param bayesian: Whether to perform Bayesian hyperparameter tuning using ``BayesSearchCV``. Default is ``False``.
    :type bayesian: bool, optional
+   :param sort_preprocess: Whether to reorder preprocessing steps by type when assembling the pipeline (column transformers, then scalers, then imputers, then any other preprocessing). Set to ``False`` to keep imputers and scalers in the order given in ``pipeline_steps``. Default is ``True``.
+   :type sort_preprocess: bool, optional
+   :param kfold_group: Group labels for group k-fold cross-validation (used when ``kfold=True``). Rows that share a label always stay in the same fold, using ``GroupKFold``. Setting this turns off ``stratify_y``. Default is ``None``.
+   :type kfold_group: array-like or ``pandas.Series``, optional
+   :param groups: Group labels for the train/validation/test split (used when ``kfold=False``). Each group goes entirely into one of the three sets, using ``GroupShuffleSplit``. Default is ``None``.
+   :type groups: array-like or ``pandas.Series``, optional
 
    :raises ImportError: If the ``bootstrapper`` module is not found or not installed.
    :raises ValueError: Raised for various issues, such as:
@@ -261,7 +267,7 @@ Key Methods and Functionalities
 ``calibrateModel()``
 ------------------------------------------------
 
-.. function:: calibrateModel(X, y, score=None)
+.. function:: calibrateModel(X, y, score=None, custom_splits=None)
    :noindex:
 
    Calibrates the model with cross-validation support and configurable calibration methods, improving probability estimates.
@@ -272,6 +278,8 @@ Key Methods and Functionalities
    :type y: ``pandas.Series`` or array-like
    :param score: Optional scoring metric(s) for evaluating the calibration. Default is ``None``.
    :type score: str or list of str, optional
+   :param custom_splits: Pre-made splits to use instead of the built-in train/validation/test split. A dictionary with the keys ``X_train``, ``y_train``, ``X_valid``, ``y_valid``, ``X_test``, and ``y_test``. See :ref:`custom-splits`. Default is ``None``.
+   :type custom_splits: dict, optional
    :raises ValueError: Raised if incompatible parameters (e.g., invalid scoring metric) are passed.
    :raises KeyError: Raised if required attributes or parameters are missing.
 
@@ -661,7 +669,7 @@ Get train, val, test data
 ``grid_search_param_tuning()``
 ----------------------------------------------------------------------------
 
-.. function:: grid_search_param_tuning(X, y, f1_beta_tune=False, betas=[1, 2])
+.. function:: grid_search_param_tuning(X, y, f1_beta_tune=False, betas=[1, 2], custom_splits=None)
    :noindex:
 
    Performs grid or Bayesian search parameter tuning, optionally tuning F-beta score thresholds for classification.
@@ -674,6 +682,8 @@ Get train, val, test data
    :type f1_beta_tune: bool, optional
    :param betas: List of beta values to use for F-beta score tuning. Default is ``[1, 2]``.
    :type betas: list of int, optional
+   :param custom_splits: Pre-made splits to use instead of the built-in train/validation/test split. A dictionary with the keys ``X_train``, ``y_train``, ``X_valid``, ``y_valid``, ``X_test``, and ``y_test``. See :ref:`custom-splits`. Default is ``None``.
+   :type custom_splits: dict, optional
    :raises ValueError: Raised if the provided data or configurations are incompatible with parameter tuning.
    :raises KeyError: Raised if required scoring metrics are missing.
 
@@ -843,7 +853,7 @@ Get train, val, test data
 ``train_val_test_split()``
 --------------------------------------------------------------------------------------------------------------------
 
-.. function:: train_val_test_split(X, y, stratify_y=None, train_size=0.6, validation_size=0.2, test_size=0.2, random_state=3, stratify_cols=None)
+.. function:: train_val_test_split(X, y, stratify_y=None, train_size=0.6, validation_size=0.2, test_size=0.2, random_state=3, stratify_cols=None, groups=None)
    :noindex:
 
    Splits data into train, validation, and test sets, supporting stratification by specific columns or the target variable.
@@ -864,6 +874,8 @@ Get train, val, test data
    :type random_state: int, optional
    :param stratify_cols: Columns to use for stratification, in addition to or instead of ``y``. Default is ``None``.
    :type stratify_cols: list, ``pandas.DataFrame``, or None, optional
+   :param groups: Group labels for group-aware splitting. Each group goes entirely into train, validation, or test. Default is ``None``.
+   :type groups: array-like or ``pandas.Series``, optional
    :return: A tuple containing train, validation, and test sets: (``X_train``, ``X_valid``, ``X_test``, ``y_train``, ``y_valid``, ``y_test``).
    :rtype: tuple of (``pandas.DataFrame``, ``pandas.Series``)
    :raises ValueError: Raised if the sizes for train, validation, and test do not sum to 1.0 or if invalid stratification keys are provided.
@@ -892,6 +904,7 @@ Get train, val, test data
       - The sum of ``train_size``, ``validation_size``, and ``test_size`` must equal ``1.0``.
       - Stratification ensures the distribution of classes or categories is preserved across splits.
       - The function works seamlessly with both ``pandas.DataFrame`` and array-like data structures.
+      - When ``groups`` is set, the split uses ``GroupShuffleSplit`` and ``stratify_y`` and ``stratify_cols`` are ignored. Sizes are applied to groups, so row proportions are approximate.
 
    **Example:**
 
@@ -1306,7 +1319,7 @@ Helper Functions
 ``kfold_split()``
 ----------------------------------------------------------------------------------------------------
 
-.. function:: kfold_split(classifier, X, y, stratify=False, scoring=["roc_auc"], n_splits=10, random_state=3)
+.. function:: kfold_split(classifier, X, y, stratify=False, kfold_group=None, scoring=["roc_auc"], n_splits=10, random_state=3)
    :noindex:
 
    Splits data using k-fold or stratified k-fold cross-validation.
@@ -1319,6 +1332,8 @@ Helper Functions
    :type y: pandas.Series or array-like
    :param stratify: Whether to use stratified k-fold cross-validation. If ``True``, uses ``StratifiedKFold``. Otherwise, uses ``KFold``. Default is ``False``.
    :type stratify: bool, optional
+   :param kfold_group: Group labels. If set (and ``stratify=False``), returns a ``GroupKFold`` so each group stays in a single fold. Default is ``None``.
+   :type kfold_group: array-like or ``pandas.Series``, optional
    :param scoring: Scoring metric(s) to evaluate during cross-validation. Default is ``["roc_auc"]``.
    :type scoring: list of str, optional
    :param n_splits: Number of splits/folds to create for cross-validation. Default is ``10``.
@@ -1326,8 +1341,8 @@ Helper Functions
    :param random_state: Random seed for reproducibility. Default is ``3``.
    :type random_state: int, optional
 
-   :return: A ``KFold`` or ``StratifiedKFold`` cross-validator object based on the ``stratify`` parameter.
-   :rtype: ``sklearn.model_selection.KFold`` or ``sklearn.model_selection.StratifiedKFold``
+   :return: A ``StratifiedKFold`` if ``stratify=True``, a ``GroupKFold`` if ``kfold_group`` is set, otherwise a ``KFold``.
+   :rtype: ``sklearn.model_selection.KFold``, ``StratifiedKFold``, or ``GroupKFold``
 
    :raises ValueError: Raised if invalid parameters (e.g., negative ``n_splits``) are provided.
 
@@ -1336,13 +1351,14 @@ Helper Functions
 
       - Use ``stratify=True`` for datasets where maintaining the proportion of classes in each fold is important.
       - Use ``stratify=False`` for general k-fold splitting.
+      - ``GroupKFold`` does not shuffle, so ``random_state`` has no effect on grouped folds.
 
 
 
 ``get_cross_validate()``
 ----------------------------------------------------------------------------------------------------
 
-.. function:: get_cross_validate(classifier, X, y, kf, scoring=["roc_auc"])
+.. function:: get_cross_validate(classifier, X, y, kf, scoring=["roc_auc"], kfgroups=None)
    :noindex:
 
    Performs cross-validation using the provided classifier, dataset, and cross-validation strategy.
@@ -1357,6 +1373,8 @@ Helper Functions
    :type kf: ``sklearn.model_selection.KFold`` or ``sklearn.model_selection.StratifiedKFold``
    :param scoring: Scoring metric(s) to evaluate during cross-validation. Default is ``["roc_auc"]``.
    :type scoring: list of str, optional  
+   :param kfgroups: Group labels passed to ``cross_validate`` for grouped cross-validators such as ``GroupKFold``. Default is ``None``.
+   :type kfgroups: array-like or ``pandas.Series``, optional
 
    :return: A dictionary containing cross-validation results, including train and test scores for each fold.
 
@@ -1550,6 +1568,166 @@ Summary
 --------
 
 By organizing pipeline steps automatically and providing helper methods for extraction, the model tuner class offers flexibility and ease of use for building and managing complex pipelines. Users can focus on specifying the steps, and the tuner handles naming, sorting, and category assignments seamlessly.
+
+Data Splitting
+======================
+
+By default, ``model_tuner`` splits your data randomly (optionally stratified)
+into train, validation, and test sets, or into k folds when ``kfold=True``.
+Random splitting assumes every row is independent. That assumption breaks when
+several rows come from the same source, such as repeated visits from one
+patient, several images from one subject, or many transactions from one
+customer. If rows from the same source land in both train and test, the model
+can recognize the source instead of learning the pattern, and test metrics come
+out too optimistic. This is called data leakage.
+
+This section covers three ways to control how data is split:
+
+- **Group-aware train/validation/test splits** with ``groups``
+- **Group k-fold cross-validation** with ``kfold_group``
+- **Your own pre-made splits** with ``custom_splits``
+
+.. _group-shuffle-split:
+
+Group-Aware Train/Validation/Test Splits
+------------------------------------------
+
+Pass a group label for every row to ``groups`` in the ``Model`` constructor.
+``model_tuner`` then uses scikit-learn's ``GroupShuffleSplit`` twice: once to
+separate train from the rest, and once to divide the rest into validation and
+test. Every group ends up entirely in one of the three sets.
+
+.. code-block:: python
+
+   import pandas as pd
+   from model_tuner import Model
+
+   ## One label per row, aligned with X's index (e.g., a patient ID)
+   groups = pd.Series(df["patient_id"].values, index=X.index)
+
+   model = Model(
+       name="xgb_grouped",
+       estimator_name="xgb",
+       estimator=xgb,
+       model_type="classification",
+       grid=tuned_parameters,
+       kfold=False,
+       train_size=0.6,
+       validation_size=0.2,
+       test_size=0.2,
+       groups=groups,
+   )
+
+   model.grid_search_param_tuning(X, y)
+
+   X_train, y_train = model.get_train_data(X, y)
+   X_valid, y_valid = model.get_valid_data(X, y)
+   X_test, y_test = model.get_test_data(X, y)
+
+You can confirm that no group crosses splits:
+
+.. code-block:: python
+
+   train_groups = set(groups.loc[X_train.index])
+   test_groups = set(groups.loc[X_test.index])
+   print("Groups in both train and test:", len(train_groups & test_groups))  # 0
+
+.. note::
+
+   - ``groups`` only applies when ``kfold=False``. For cross-validation, use ``kfold_group``.
+   - ``stratify_y`` and ``stratify_cols`` are ignored when ``groups`` is set.
+   - ``train_size``, ``validation_size``, and ``test_size`` are applied to the
+     number of groups, not rows. If group sizes vary, the row counts in each set
+     will differ from the requested proportions.
+   - Don't include the group ID column in ``X`` as a feature.
+
+.. _group-kfold:
+
+Group K-Fold Cross-Validation
+------------------------------
+
+For cross-validation, pass group labels to ``kfold_group``. ``model_tuner``
+then uses scikit-learn's ``GroupKFold``, so each group's rows stay together in a
+single fold. Tuning, fitting, and metrics all use the same grouped folds.
+
+.. code-block:: python
+
+   model = Model(
+       name="cat_group_kfold",
+       estimator_name="cat",
+       estimator=CatBoostClassifier(verbose=0),
+       model_type="classification",
+       grid=tuned_parameters,
+       kfold=True,
+       n_splits=4,
+       kfold_group=groups,
+   )
+
+   model.grid_search_param_tuning(X, y)
+   model.fit(X, y)
+   model.return_metrics(X, y)
+
+.. note::
+
+   - Setting ``kfold_group`` turns off ``stratify_y``, because ``GroupKFold`` cannot stratify.
+   - ``GroupKFold`` does not shuffle, so ``random_state`` does not change the folds.
+   - You need at least as many distinct groups as ``n_splits``.
+
+.. _custom-splits:
+
+Using Your Own Splits
+----------------------
+
+If your data is already split, for example a held-out test set from another
+site or a split defined by date, pass the splits in with ``custom_splits``. It
+is a dictionary with six keys:
+
+.. code-block:: python
+
+   custom_splits = {
+       "X_train": X_train,
+       "y_train": y_train,
+       "X_valid": X_valid,
+       "y_valid": y_valid,
+       "X_test": X_test,
+       "y_test": y_test,
+   }
+
+Pass the same dictionary to both ``grid_search_param_tuning()`` and, if you
+calibrate, ``calibrateModel()``:
+
+.. code-block:: python
+
+   model = Model(
+       name="cat_custom",
+       estimator_name="cat",
+       estimator=CatBoostClassifier(verbose=0),
+       model_type="classification",
+       grid=tuned_parameters,
+       boost_early=True,
+       calibrate=True,
+   )
+
+   model.grid_search_param_tuning(X, y, custom_splits=custom_splits)
+
+   X_train, y_train = model.get_train_data(X, y)
+   X_valid, y_valid = model.get_valid_data(X, y)
+   X_test, y_test = model.get_test_data(X, y)
+
+   model.fit(X_train, y_train, validation_data=[X_valid, y_valid])
+   model.calibrateModel(X, y, custom_splits=custom_splits)
+
+   model.return_metrics(X_test, y_test)
+
+.. note::
+
+   - ``custom_splits`` only applies when ``kfold=False``.
+   - ``train_size``, ``validation_size``, ``test_size``, ``stratify_y``,
+     ``stratify_cols``, and ``groups`` are ignored when ``custom_splits`` is passed.
+   - The splits should be ``pandas`` objects whose index comes from the full
+     ``X`` and ``y``, so that ``get_train_data()``, ``get_valid_data()``, and
+     ``get_test_data()`` can look the rows up.
+
 
 Binary Classification
 ======================
