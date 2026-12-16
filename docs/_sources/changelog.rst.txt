@@ -26,6 +26,132 @@ Changelog
    Complete version release history available `here <https://pypi.org/project/model-tuner/#history>`_
 
 
+Version 0.0.34b10 (Beta)
+-------------------------
+
+- Fixed swapped positive/negative rows in the multiclass confusion matrix by @lshpaner in https://github.com/uclamii/model_tuner/pull/235
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b9...0.0.34b10
+
+Version 0.0.34b9 (Beta)
+------------------------
+
+- Added Youden's J statistic as a threshold selection method (``find_optimal_threshold_youden``) by @lshpaner in https://github.com/uclamii/model_tuner/pull/233
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b8...0.0.34b9
+
+Version 0.0.34b8 (Beta)
+------------------------
+
+- Added support for scikit-learn's ``FrozenEstimator`` so prefit calibration works on newer scikit-learn versions, while staying backward compatible with older ones, by @elemets in https://github.com/uclamii/model_tuner/pull/231
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b7...0.0.34b8
+
+Version 0.0.34b7 (Beta)
+------------------------
+
+- Pinned ``xgboost==2.1.2``, ``imbalanced-learn==0.12.4``, and ``scikit-optimize==0.10.2`` so model results reproduce across machines and environments
+- Pinned ``catboost==1.2.8``, the first version with numpy 2.x support, so the library installs on Google Colab without a runtime restart
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b6...0.0.34b7
+
+Version 0.0.34b6 (Beta)
+------------------------
+
+- Added ``ci_method`` and ``confidence_level`` inputs to ``evaluate_bootstrap_metrics`` by @lshpaner in https://github.com/uclamii/model_tuner/pull/230
+- Dropped Python 3.7 support; the minimum is now Python 3.8
+- Moved pandas to the universal dependencies (``>=1.3.5,<2.2.3``) and loosened joblib, tqdm, xgboost, imbalanced-learn, and scikit-optimize to version ranges instead of exact pins
+- Python 3.11+ now allows numpy 2.x (``>=1.26,<3.0``) and scipy ``>=1.14.0,<2.0``
+- ``requirements.txt`` now uses PEP 508 environment markers, so one file works across all supported Python versions
+- Split shap by Python version: ``0.44.1`` for Python 3.8, ``0.46.0`` for 3.9+
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b5...0.0.34b6
+
+Version 0.0.34b5 (Beta)
+------------------------
+
+- Added adjusted R² to ``report_model_metrics`` and fixed the Brier score calculation by @lshpaner in https://github.com/uclamii/model_tuner/pull/228
+- Fixed regression bootstrapping and added regression bootstrap tests
+- Added ``get_feature_names_out()`` to the CatBoost example transformer for scikit-learn compatibility by @lshpaner in https://github.com/uclamii/model_tuner/pull/227
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b4...0.0.34b5
+
+Version 0.0.34b4 (Beta)
+------------------------
+
+- Added ``fit_params`` to ``fit``, ``grid_search_param_tuning``, and ``calibrateModel`` so estimator-specific fit arguments (e.g., CatBoost's ``cat_features``) can be passed through, by @elemets in https://github.com/uclamii/model_tuner/pull/226
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b3...0.0.34b4
+
+Version 0.0.34b3 (Beta)
+------------------------
+
+- Threshold is re-tuned on the calibrated probabilities when ``calibrateModel`` is called with ``f1_beta_tune=True`` by @elemets in https://github.com/uclamii/model_tuner/pull/219
+- Added ``print_best_feats`` to ``return_metrics`` by @lshpaner in https://github.com/uclamii/model_tuner/pull/224
+- Added ``custom_splits`` to ``grid_search_param_tuning`` and ``calibrateModel`` for data already split outside of ``model_tuner`` by @elemets in https://github.com/uclamii/model_tuner/pull/225
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b2...0.0.34b3
+
+Version 0.0.34b2 (Beta)
+------------------------
+
+- Added group-aware splitting with ``GroupShuffleSplit``; ``groups`` and ``kfold_group`` are now set in the ``Model`` constructor, by @lshpaner in https://github.com/uclamii/model_tuner/pull/217
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.34b1...0.0.34b2
+
+Version 0.0.34b1 (Beta)
+------------------------
+
+- Fixed nested lists for binary ``precision`` and ``specificity`` by correcting the ``average`` assignment by @lshpaner in https://github.com/uclamii/model_tuner/pull/215
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.33b...0.0.34b1
+
+Version 0.0.33b (Beta)
+-----------------------
+
+- Fixed a thresholding bug when scoring with F1 by @elemets in https://github.com/uclamii/model_tuner/pull/213
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.32b...0.0.33b
+
+Version 0.0.32b (Beta)
+-----------------------
+
+- Added multi-threshold support and ``hamming_loss`` to the bootstrapper by @elemets in https://github.com/uclamii/model_tuner/pull/212
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.31b...0.0.32b
+
+Version 0.0.31b (Beta)
+-----------------------
+
+- Bootstrap resamples are now scored at the model's optimal threshold by @lshpaner in https://github.com/uclamii/model_tuner/pull/209
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.30b...0.0.31b
+
+Version 0.0.30b (Beta)
+-----------------------
+
+- Added threshold ranges to threshold optimization (``threshold_value_range``, ``thresholds_range``) by @elemets in https://github.com/uclamii/model_tuner/pull/203
+- Updated requirements and added a dependency table to the README by @lshpaner in https://github.com/uclamii/model_tuner/pull/204
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.29b1...0.0.30b
+
+Version 0.0.29b1 (Beta)
+------------------------
+
+- Packaging fix: corrected a malformed environment marker for ``scikit-optimize`` in ``pyproject.toml`` that kept ``0.0.29b`` from installing. No code changes.
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.29b...0.0.29b1
+
+Version 0.0.29b (Beta)
+-----------------------
+
+- Updated versioning for Python 3.7 by @lshpaner in https://github.com/uclamii/model_tuner/pull/200
+- Added more pytests, improved coverage, and removed unused code by @lshpaner in https://github.com/uclamii/model_tuner/pull/199
+- Threshold logic changed from ``>=`` to ``>``; renamed ``y_pred`` variables; removed unused code by @lshpaner in https://github.com/uclamii/model_tuner/pull/198
+
+**Full Changelog**: https://github.com/uclamii/model_tuner/compare/0.0.28b...0.0.29b
+
+
 Version 0.0.28b (Beta)
 -----------------------
 

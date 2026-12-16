@@ -14,7 +14,7 @@ copyright = (
     "2024, UCLA CTSI ML Team: Leonid Shpaner, Arthur Funnell, Panayiotis Petousis"
 )
 author = "UCLA CTSI ML Team: Leonid Shpaner, Arthur Funnell, Panayiotis Petousis"
-release = "0.0.28b0"
+release = "0.0.34b10"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

@@ -6,9 +6,9 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Changelog &mdash; Model Tuner 0.0.28b0 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=80d5e7a1" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=e59714d7" />
+  <title>Changelog &mdash; Model Tuner 0.0.34b10 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
       <link rel="stylesheet" type="text/css" href="_static/custom.css?v=72ec8e44" />
 
@@ -16,9 +16,9 @@
     <link rel="canonical" href="https://uclamii.github.io/model_tuner/changelog.html" />
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=2ce77d63"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=eb3f6078"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
       <script src="_static/custom.js?v=59429b38"></script>
@@ -60,6 +60,7 @@
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#key-methods-and-functionalities">Key Methods and Functionalities</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#helper-functions">Helper Functions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#pipeline-management">Pipeline Management</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage_guide.html#data-splitting">Data Splitting</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#binary-classification">Binary Classification</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#multi-class-classification">Multi-Class Classification</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage_guide.html#regression">Regression</a></li>
@@ -85,6 +86,22 @@
 <li class="toctree-l1"><a class="reference internal" href="about.html#acknowledgements">Acknowledgements</a></li>
 <li class="toctree-l1"><a class="reference internal" href="about.html#citing-model-tuner">Citing Model Tuner</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Changelog</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b10-beta">Version 0.0.34b10 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b9-beta">Version 0.0.34b9 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b8-beta">Version 0.0.34b8 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b7-beta">Version 0.0.34b7 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b6-beta">Version 0.0.34b6 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b5-beta">Version 0.0.34b5 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b4-beta">Version 0.0.34b4 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b3-beta">Version 0.0.34b3 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b2-beta">Version 0.0.34b2 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-34b1-beta">Version 0.0.34b1 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-33b-beta">Version 0.0.33b (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-32b-beta">Version 0.0.32b (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-31b-beta">Version 0.0.31b (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-30b-beta">Version 0.0.30b (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-29b1-beta">Version 0.0.29b1 (Beta)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-0-0-29b-beta">Version 0.0.29b (Beta)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-0-0-28b-beta">Version 0.0.28b (Beta)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-0-0-27b-beta">Version 0.0.27b (Beta)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-0-0-26b-beta">Version 0.0.26b (Beta)</a></li>
@@ -147,6 +164,131 @@
 <p class="admonition-title">Important</p>
 <p>Complete version release history available <a class="reference external" href="https://pypi.org/project/model-tuner/#history">here</a></p>
 </div>
+<section id="version-0-0-34b10-beta">
+<h2>Version 0.0.34b10 (Beta)<a class="headerlink" href="#version-0-0-34b10-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed swapped positive/negative rows in the multiclass confusion matrix by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/235">https://github.com/uclamii/model_tuner/pull/235</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b9...0.0.34b10">https://github.com/uclamii/model_tuner/compare/0.0.34b9…0.0.34b10</a></p>
+</section>
+<section id="version-0-0-34b9-beta">
+<h2>Version 0.0.34b9 (Beta)<a class="headerlink" href="#version-0-0-34b9-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added Youden’s J statistic as a threshold selection method (<code class="docutils literal notranslate"><span class="pre">find_optimal_threshold_youden</span></code>) by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/233">https://github.com/uclamii/model_tuner/pull/233</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b8...0.0.34b9">https://github.com/uclamii/model_tuner/compare/0.0.34b8…0.0.34b9</a></p>
+</section>
+<section id="version-0-0-34b8-beta">
+<h2>Version 0.0.34b8 (Beta)<a class="headerlink" href="#version-0-0-34b8-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added support for scikit-learn’s <code class="docutils literal notranslate"><span class="pre">FrozenEstimator</span></code> so prefit calibration works on newer scikit-learn versions, while staying backward compatible with older ones, by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/231">https://github.com/uclamii/model_tuner/pull/231</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b7...0.0.34b8">https://github.com/uclamii/model_tuner/compare/0.0.34b7…0.0.34b8</a></p>
+</section>
+<section id="version-0-0-34b7-beta">
+<h2>Version 0.0.34b7 (Beta)<a class="headerlink" href="#version-0-0-34b7-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Pinned <code class="docutils literal notranslate"><span class="pre">xgboost==2.1.2</span></code>, <code class="docutils literal notranslate"><span class="pre">imbalanced-learn==0.12.4</span></code>, and <code class="docutils literal notranslate"><span class="pre">scikit-optimize==0.10.2</span></code> so model results reproduce across machines and environments</p></li>
+<li><p>Pinned <code class="docutils literal notranslate"><span class="pre">catboost==1.2.8</span></code>, the first version with numpy 2.x support, so the library installs on Google Colab without a runtime restart</p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b6...0.0.34b7">https://github.com/uclamii/model_tuner/compare/0.0.34b6…0.0.34b7</a></p>
+</section>
+<section id="version-0-0-34b6-beta">
+<h2>Version 0.0.34b6 (Beta)<a class="headerlink" href="#version-0-0-34b6-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">ci_method</span></code> and <code class="docutils literal notranslate"><span class="pre">confidence_level</span></code> inputs to <code class="docutils literal notranslate"><span class="pre">evaluate_bootstrap_metrics</span></code> by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/230">https://github.com/uclamii/model_tuner/pull/230</a></p></li>
+<li><p>Dropped Python 3.7 support; the minimum is now Python 3.8</p></li>
+<li><p>Moved pandas to the universal dependencies (<code class="docutils literal notranslate"><span class="pre">&gt;=1.3.5,&lt;2.2.3</span></code>) and loosened joblib, tqdm, xgboost, imbalanced-learn, and scikit-optimize to version ranges instead of exact pins</p></li>
+<li><p>Python 3.11+ now allows numpy 2.x (<code class="docutils literal notranslate"><span class="pre">&gt;=1.26,&lt;3.0</span></code>) and scipy <code class="docutils literal notranslate"><span class="pre">&gt;=1.14.0,&lt;2.0</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> now uses PEP 508 environment markers, so one file works across all supported Python versions</p></li>
+<li><p>Split shap by Python version: <code class="docutils literal notranslate"><span class="pre">0.44.1</span></code> for Python 3.8, <code class="docutils literal notranslate"><span class="pre">0.46.0</span></code> for 3.9+</p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b5...0.0.34b6">https://github.com/uclamii/model_tuner/compare/0.0.34b5…0.0.34b6</a></p>
+</section>
+<section id="version-0-0-34b5-beta">
+<h2>Version 0.0.34b5 (Beta)<a class="headerlink" href="#version-0-0-34b5-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added adjusted R² to <code class="docutils literal notranslate"><span class="pre">report_model_metrics</span></code> and fixed the Brier score calculation by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/228">https://github.com/uclamii/model_tuner/pull/228</a></p></li>
+<li><p>Fixed regression bootstrapping and added regression bootstrap tests</p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">get_feature_names_out()</span></code> to the CatBoost example transformer for scikit-learn compatibility by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/227">https://github.com/uclamii/model_tuner/pull/227</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b4...0.0.34b5">https://github.com/uclamii/model_tuner/compare/0.0.34b4…0.0.34b5</a></p>
+</section>
+<section id="version-0-0-34b4-beta">
+<h2>Version 0.0.34b4 (Beta)<a class="headerlink" href="#version-0-0-34b4-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">fit_params</span></code> to <code class="docutils literal notranslate"><span class="pre">fit</span></code>, <code class="docutils literal notranslate"><span class="pre">grid_search_param_tuning</span></code>, and <code class="docutils literal notranslate"><span class="pre">calibrateModel</span></code> so estimator-specific fit arguments (e.g., CatBoost’s <code class="docutils literal notranslate"><span class="pre">cat_features</span></code>) can be passed through, by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/226">https://github.com/uclamii/model_tuner/pull/226</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b3...0.0.34b4">https://github.com/uclamii/model_tuner/compare/0.0.34b3…0.0.34b4</a></p>
+</section>
+<section id="version-0-0-34b3-beta">
+<h2>Version 0.0.34b3 (Beta)<a class="headerlink" href="#version-0-0-34b3-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Threshold is re-tuned on the calibrated probabilities when <code class="docutils literal notranslate"><span class="pre">calibrateModel</span></code> is called with <code class="docutils literal notranslate"><span class="pre">f1_beta_tune=True</span></code> by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/219">https://github.com/uclamii/model_tuner/pull/219</a></p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">print_best_feats</span></code> to <code class="docutils literal notranslate"><span class="pre">return_metrics</span></code> by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/224">https://github.com/uclamii/model_tuner/pull/224</a></p></li>
+<li><p>Added <code class="docutils literal notranslate"><span class="pre">custom_splits</span></code> to <code class="docutils literal notranslate"><span class="pre">grid_search_param_tuning</span></code> and <code class="docutils literal notranslate"><span class="pre">calibrateModel</span></code> for data already split outside of <code class="docutils literal notranslate"><span class="pre">model_tuner</span></code> by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/225">https://github.com/uclamii/model_tuner/pull/225</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b2...0.0.34b3">https://github.com/uclamii/model_tuner/compare/0.0.34b2…0.0.34b3</a></p>
+</section>
+<section id="version-0-0-34b2-beta">
+<h2>Version 0.0.34b2 (Beta)<a class="headerlink" href="#version-0-0-34b2-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added group-aware splitting with <code class="docutils literal notranslate"><span class="pre">GroupShuffleSplit</span></code>; <code class="docutils literal notranslate"><span class="pre">groups</span></code> and <code class="docutils literal notranslate"><span class="pre">kfold_group</span></code> are now set in the <code class="docutils literal notranslate"><span class="pre">Model</span></code> constructor, by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/217">https://github.com/uclamii/model_tuner/pull/217</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.34b1...0.0.34b2">https://github.com/uclamii/model_tuner/compare/0.0.34b1…0.0.34b2</a></p>
+</section>
+<section id="version-0-0-34b1-beta">
+<h2>Version 0.0.34b1 (Beta)<a class="headerlink" href="#version-0-0-34b1-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed nested lists for binary <code class="docutils literal notranslate"><span class="pre">precision</span></code> and <code class="docutils literal notranslate"><span class="pre">specificity</span></code> by correcting the <code class="docutils literal notranslate"><span class="pre">average</span></code> assignment by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/215">https://github.com/uclamii/model_tuner/pull/215</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.33b...0.0.34b1">https://github.com/uclamii/model_tuner/compare/0.0.33b…0.0.34b1</a></p>
+</section>
+<section id="version-0-0-33b-beta">
+<h2>Version 0.0.33b (Beta)<a class="headerlink" href="#version-0-0-33b-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixed a thresholding bug when scoring with F1 by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/213">https://github.com/uclamii/model_tuner/pull/213</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.32b...0.0.33b">https://github.com/uclamii/model_tuner/compare/0.0.32b…0.0.33b</a></p>
+</section>
+<section id="version-0-0-32b-beta">
+<h2>Version 0.0.32b (Beta)<a class="headerlink" href="#version-0-0-32b-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added multi-threshold support and <code class="docutils literal notranslate"><span class="pre">hamming_loss</span></code> to the bootstrapper by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/212">https://github.com/uclamii/model_tuner/pull/212</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.31b...0.0.32b">https://github.com/uclamii/model_tuner/compare/0.0.31b…0.0.32b</a></p>
+</section>
+<section id="version-0-0-31b-beta">
+<h2>Version 0.0.31b (Beta)<a class="headerlink" href="#version-0-0-31b-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Bootstrap resamples are now scored at the model’s optimal threshold by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/209">https://github.com/uclamii/model_tuner/pull/209</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.30b...0.0.31b">https://github.com/uclamii/model_tuner/compare/0.0.30b…0.0.31b</a></p>
+</section>
+<section id="version-0-0-30b-beta">
+<h2>Version 0.0.30b (Beta)<a class="headerlink" href="#version-0-0-30b-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Added threshold ranges to threshold optimization (<code class="docutils literal notranslate"><span class="pre">threshold_value_range</span></code>, <code class="docutils literal notranslate"><span class="pre">thresholds_range</span></code>) by &#64;elemets in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/203">https://github.com/uclamii/model_tuner/pull/203</a></p></li>
+<li><p>Updated requirements and added a dependency table to the README by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/204">https://github.com/uclamii/model_tuner/pull/204</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.29b1...0.0.30b">https://github.com/uclamii/model_tuner/compare/0.0.29b1…0.0.30b</a></p>
+</section>
+<section id="version-0-0-29b1-beta">
+<h2>Version 0.0.29b1 (Beta)<a class="headerlink" href="#version-0-0-29b1-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Packaging fix: corrected a malformed environment marker for <code class="docutils literal notranslate"><span class="pre">scikit-optimize</span></code> in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code> that kept <code class="docutils literal notranslate"><span class="pre">0.0.29b</span></code> from installing. No code changes.</p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.29b...0.0.29b1">https://github.com/uclamii/model_tuner/compare/0.0.29b…0.0.29b1</a></p>
+</section>
+<section id="version-0-0-29b-beta">
+<h2>Version 0.0.29b (Beta)<a class="headerlink" href="#version-0-0-29b-beta" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Updated versioning for Python 3.7 by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/200">https://github.com/uclamii/model_tuner/pull/200</a></p></li>
+<li><p>Added more pytests, improved coverage, and removed unused code by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/199">https://github.com/uclamii/model_tuner/pull/199</a></p></li>
+<li><p>Threshold logic changed from <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code> to <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>; renamed <code class="docutils literal notranslate"><span class="pre">y_pred</span></code> variables; removed unused code by &#64;lshpaner in <a class="reference external" href="https://github.com/uclamii/model_tuner/pull/198">https://github.com/uclamii/model_tuner/pull/198</a></p></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a class="reference external" href="https://github.com/uclamii/model_tuner/compare/0.0.28b...0.0.29b">https://github.com/uclamii/model_tuner/compare/0.0.28b…0.0.29b</a></p>
+</section>
 <section id="version-0-0-28b-beta">
 <h2>Version 0.0.28b (Beta)<a class="headerlink" href="#version-0-0-28b-beta" title="Link to this heading"></a></h2>
 <ul class="simple">
